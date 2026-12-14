@@ -88,7 +88,6 @@ class CurriculoIA:
         except (json.JSONDecodeError, TypeError) as exc:
             raise ValueError("A IA devolveu uma resposta inválida. Tente novamente.") from exc
 
-    # ------------------------------------------------------------------ objetivo
     def melhorar_objetivo(self, cv: dict, vaga: str = "") -> str:
         user = f"Currículo:\n{curriculo_em_texto(cv)}"
         if vaga.strip():
@@ -98,7 +97,6 @@ class CurriculoIA:
             raise ValueError("A IA não conseguiu sugerir um objetivo.")
         return objetivo
 
-    # ---------------------------------------------------------------- descrições
     def melhorar_descricao(self, titulo: str, descricao: str, vaga: str = "") -> str:
         if not descricao.strip():
             raise ValueError("Escreva uma descrição antes de pedir a melhoria.")
@@ -110,7 +108,6 @@ class CurriculoIA:
             raise ValueError("A IA não conseguiu reescrever a descrição.")
         return "\n".join(topicos)
 
-    # --------------------------------------------------------------------- vaga
     def analisar_vaga(self, cv: dict, vaga: str) -> dict:
         if not vaga.strip():
             raise ValueError("Cole a descrição da vaga.")
