@@ -14,11 +14,10 @@ from ia import CurriculoIA
 load_dotenv()
 st.set_page_config(page_title="Gerador de Currículo com IA", page_icon="📄", layout="centered")
 
-# ------------------------------------------------------------------ estado
 for lista in ("formacoes", "experiencias", "qualificacoes", "habilidades"):
     st.session_state.setdefault(lista, [])
-st.session_state.setdefault("sugestoes", {})   # id do campo -> texto sugerido pela IA
-st.session_state.setdefault("analise", None)   # resultado da análise da vaga
+st.session_state.setdefault("sugestoes", {})  
+st.session_state.setdefault("analise", None)  
 st.session_state.setdefault("objetivo", "")
 st.session_state.setdefault("vaga", "")
 
@@ -30,7 +29,6 @@ def _chave_secrets() -> str:
         return ""
 
 
-# ------------------------------------------------------------------ barra lateral
 with st.sidebar:
     st.header("✨ Inteligência Artificial")
     chave = os.getenv("OPENAI_API_KEY") or _chave_secrets()
@@ -79,7 +77,6 @@ def chamar_ia(metodo: str, *args):
         return None
 
 
-# ------------------------------------------------------------------ callbacks
 def aceitar_objetivo(texto: str):
     st.session_state.objetivo = texto
     st.session_state.sugestoes.pop("objetivo", None)
@@ -115,11 +112,11 @@ def mostrar_sugestao(chave_sugestao: str, ao_aceitar, args: tuple):
     if not sugestao:
         return
     with st.container(border=True):
-        st.markdown("**✨ Sugestão da IA**")
+        st.markdown("**Sugestão da IA**")
         linhas = sugestao.splitlines()
         st.markdown("\n".join(f"- {linha}" for linha in linhas) if len(linhas) > 1 else sugestao)
         c1, c2 = st.columns(2)
-        c1.button("✅ Aceitar", key=f"ok_{chave_sugestao}", on_click=ao_aceitar, args=args)
+        c1.button("Aceitar", key=f"ok_{chave_sugestao}", on_click=ao_aceitar, args=args)
         c2.button("Descartar", key=f"no_{chave_sugestao}", on_click=descartar, args=(chave_sugestao,))
 
 
@@ -129,27 +126,25 @@ def lista_de_itens(lista: str, titulo_do_item):
         with st.expander(titulo_do_item(item), expanded=True):
             st.text(item["descricao"])
             c1, c2 = st.columns([2, 1])
-            if c1.button("✨ Melhorar descrição com IA", key=f"ia_{item['id']}", disabled=not IA_ATIVA,
+            if c1.button("Melhorar descrição com IA", key=f"ia_{item['id']}", disabled=not IA_ATIVA,
                          help=None if IA_ATIVA else SEM_IA):
                 novo = chamar_ia("melhorar_descricao", titulo_do_item(item), item["descricao"],
                                  st.session_state.vaga)
                 if novo:
                     st.session_state.sugestoes[item["id"]] = novo
-            c2.button("🗑️ Remover", key=f"rm_{item['id']}", on_click=remover, args=(lista, item["id"]))
+            c2.button("Remover", key=f"rm_{item['id']}", on_click=remover, args=(lista, item["id"]))
             mostrar_sugestao(item["id"], aceitar_descricao, (lista, item["id"]))
 
 
-# ------------------------------------------------------------------ página
-st.title("📄 Gerador de Currículo com IA")
+st.title("Gerador de Currículo com IA")
 st.write("Preencha seus dados, use a IA para melhorar os textos e baixe o currículo em Word.")
 if st.session_state.vaga.strip():
-    st.caption("🎯 Uma vaga foi informada: as sugestões da IA serão adaptadas para ela.")
+    st.caption("Uma vaga foi informada: as sugestões da IA serão adaptadas para ela.")
 
 aba_dados, aba_form, aba_exp, aba_hab, aba_vaga, aba_gerar = st.tabs(
-    ["Dados", "Formação", "Experiência", "Habilidades", "🎯 Vaga", "📥 Gerar"]
+    ["Dados", "Formação", "Experiência", "Habilidades", "Vaga", "Gerar"]
 )
 
-# ---- Dados pessoais e objetivo
 with aba_dados:
     st.text_input("Nome completo", key="nome_completo")
     c1, c2 = st.columns(2)
@@ -159,14 +154,13 @@ with aba_dados:
     c2.text_input("LinkedIn", key="linkedin")
 
     st.text_area("Objetivo", key="objetivo", placeholder="Ex.: Atuar como jovem aprendiz na área administrativa.")
-    if st.button("✨ Melhorar objetivo com IA", disabled=not IA_ATIVA, help=None if IA_ATIVA else SEM_IA):
+    if st.button("Melhorar objetivo com IA", disabled=not IA_ATIVA, help=None if IA_ATIVA else SEM_IA):
         novo = chamar_ia("melhorar_objetivo", dados_curriculo(), st.session_state.vaga)
         if novo:
             st.session_state.sugestoes["objetivo"] = novo
     if "objetivo" in st.session_state.sugestoes:
         mostrar_sugestao("objetivo", aceitar_objetivo, (st.session_state.sugestoes["objetivo"],))
 
-# ---- Formação
 with aba_form:
     with st.form("nova_formacao", clear_on_submit=True):
         st.subheader("Adicionar formação")
@@ -187,7 +181,6 @@ with aba_form:
                 st.error("Preencha curso, instituição e início.")
     lista_de_itens("formacoes", lambda f: f"{f['curso']} - {f['instituicao']} ({f['data_inicio']} - {f['data_fim']})")
 
-# ---- Experiência
 with aba_exp:
     with st.form("nova_experiencia", clear_on_submit=True):
         st.subheader("Adicionar experiência")
@@ -213,7 +206,6 @@ with aba_exp:
         lambda e: f"{e['empresa']} - {e['cargo']} ({e['data_inicio_emprego']} - {e['data_fim_emprego']})",
     )
 
-# ---- Qualificações e habilidades
 with aba_hab:
     for lista, rotulo in (("qualificacoes", "Qualificação (curso, certificado, idioma...)"),
                           ("habilidades", "Habilidade")):
@@ -227,15 +219,14 @@ with aba_hab:
             c1.write(f"• {v}")
             c2.button("🗑️", key=f"rm_{lista}_{v}", on_click=remover, args=(lista, v))
         st.divider()
-    st.caption("💡 Na aba 🎯 Vaga, a IA sugere habilidades que você já demonstra e ainda não listou.")
+    st.caption("Na aba Vaga, a IA sugere habilidades que você já demonstra e ainda não listou.")
 
-# ---- Vaga: análise de compatibilidade
 with aba_vaga:
     st.subheader("Adaptar o currículo para uma vaga")
     st.text_area("Cole aqui a descrição da vaga", key="vaga", height=220)
-    st.caption("Depois de colar a vaga, os botões ✨ das outras abas passam a adaptar os textos para ela.")
+    st.caption("Depois de colar a vaga, os botões das outras abas passam a adaptar os textos para ela.")
 
-    if st.button("🎯 Analisar compatibilidade", type="primary", disabled=not IA_ATIVA,
+    if st.button("Analisar compatibilidade", type="primary", disabled=not IA_ATIVA,
                  help=None if IA_ATIVA else SEM_IA):
         resultado = chamar_ia("analisar_vaga", dados_curriculo(), st.session_state.vaga)
         if resultado:
@@ -250,32 +241,32 @@ with aba_vaga:
 
         c1, c2 = st.columns(2)
         with c1:
-            st.markdown("**✅ Pontos fortes**")
+            st.markdown("**Pontos fortes**")
             for p in a["pontos_fortes"]:
                 st.write(f"• {p}")
         with c2:
-            st.markdown("**⚠️ Lacunas**")
+            st.markdown("**Lacunas**")
             for p in a["lacunas"]:
                 st.write(f"• {p}")
 
         if a["palavras_chave_ausentes"]:
-            st.markdown("**🔑 Palavras-chave da vaga que não estão no currículo**")
+            st.markdown("**Palavras-chave da vaga que não estão no currículo**")
             st.write(", ".join(a["palavras_chave_ausentes"]))
             st.caption("Inclua apenas as que correspondem a experiências que você realmente tem.")
 
         if a["habilidades_sugeridas"]:
-            st.markdown("**🧩 Habilidades que você já demonstra e não listou**")
+            st.markdown("**Habilidades que você já demonstra e não listou**")
             for i, hab in enumerate(a["habilidades_sugeridas"]):
                 st.checkbox(hab, key=f"hab_sug_{i}", value=True)
             st.button("Adicionar selecionadas às habilidades", on_click=adicionar_habilidades_sugeridas)
 
         if a["objetivo_sugerido"]:
-            st.markdown("**🎯 Objetivo sugerido para esta vaga**")
+            st.markdown("**Objetivo sugerido para esta vaga**")
             st.info(a["objetivo_sugerido"])
             st.button("Usar este objetivo", on_click=aceitar_objetivo, args=(a["objetivo_sugerido"],))
 
         if a["dicas"]:
-            st.markdown("**💡 Dicas**")
+            st.markdown("**Dicas**")
             for d in a["dicas"]:
                 st.write(f"• {d}")
 
@@ -290,7 +281,7 @@ with aba_gerar:
     else:
         st.success("Tudo pronto! Revise as abas e baixe o arquivo.")
         st.download_button(
-            label="📄 Baixar currículo em Word",
+            label="Baixar currículo em Word",
             data=criar_curriculo(dados),
             file_name=f"curriculo_{dados['nome_completo'].strip().split()[0].lower()}.docx",
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
