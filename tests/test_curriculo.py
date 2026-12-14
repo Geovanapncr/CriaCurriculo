@@ -40,7 +40,6 @@ class ClienteFalso:
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=self.resposta))])
 
 
-# ------------------------------------------------------------------ Word
 def test_docx_contem_secoes_e_nao_fica_todo_em_negrito():
     doc = Document(criar_curriculo(CV))
     textos = [p.text for p in doc.paragraphs]
@@ -60,7 +59,6 @@ def test_docx_sem_experiencias_omite_secao():
     assert "EXPERIÊNCIA PROFISSIONAL" not in textos
 
 
-# ------------------------------------------------------------------ IA
 def test_curriculo_em_texto_inclui_tudo():
     texto = curriculo_em_texto(CV)
     assert "UFABC" in texto and "Loja X" in texto and "Python" in texto
@@ -86,14 +84,14 @@ def test_melhorar_descricao_vazia_da_erro_sem_chamar_api():
 
 def test_analisar_vaga_normaliza_resposta():
     cliente = ClienteFalso({
-        "compatibilidade": 140,                       # fora da faixa -> vira 100
+        "compatibilidade": 140,                      
         "resumo": "Bom perfil",
         "pontos_fortes": ["Python", ""],
         "lacunas": ["SQL"],
         "palavras_chave_ausentes": ["Power BI"],
-        "habilidades_sugeridas": ["python", "Excel"],  # "python" já está na lista -> removida
+        "habilidades_sugeridas": ["python", "Excel"],  
         "objetivo_sugerido": "Atuar como analista de dados júnior.",
-        "dicas": ["a", "b", "c", "d", "e", "f"],      # no máximo 5
+        "dicas": ["a", "b", "c", "d", "e", "f"],    
     })
     r = CurriculoIA(client=cliente).analisar_vaga(CV, "Vaga de analista de dados com SQL e Power BI")
     assert r["compatibilidade"] == 100
@@ -107,7 +105,6 @@ def test_resposta_invalida_vira_erro_amigavel():
         CurriculoIA(client=ClienteFalso("isso não é json")).melhorar_objetivo(CV)
 
 
-# ------------------------------------------------------------------ interface
 def test_app_abre_e_gera_curriculo(monkeypatch):
     from streamlit.testing.v1 import AppTest
 
@@ -143,7 +140,7 @@ def test_app_fluxo_ia_sugerir_e_aceitar_objetivo(monkeypatch):
     botao.click().run()
     assert at.session_state["sugestoes"]["objetivo"] == "Atuar como analista de dados júnior."
 
-    next(b for b in at.button if b.label == "✅ Aceitar").click().run()
+    next(b for b in at.button if b.label == "Aceitar").click().run()
     assert not at.exception
     assert at.session_state["objetivo"] == "Atuar como analista de dados júnior."
     assert "objetivo" not in at.session_state["sugestoes"]
