@@ -1,4 +1,4 @@
-# 📄 CriaCurriculo — Gerador de Currículo com IA
+#CriaCurriculo — Gerador de Currículo com IA
 
 Aplicação em Streamlit que gera um currículo profissional em Word (.docx) e usa IA
 (OpenAI) para **melhorar os textos** e **adaptar o currículo a uma vaga**.
@@ -11,9 +11,9 @@ Aplicação em Streamlit que gera um currículo profissional em Word (.docx) e u
 - Currículo em Word com layout limpo: cada linha da descrição vira um tópico
 
 **IA**
-- ✨ **Melhorar objetivo:** reescreve o objetivo de forma clara e específica
-- ✨ **Melhorar descrição:** transforma "fazia planilhas no Excel" em tópicos com verbos de ação
-- 🎯 **Análise de vaga:** cole a descrição de uma vaga e receba:
+- **Melhorar objetivo:** reescreve o objetivo de forma clara e específica
+- **Melhorar descrição:** transforma "fazia planilhas no Excel" em tópicos com verbos de ação
+- **Análise de vaga:** cole a descrição de uma vaga e receba:
   - nota de compatibilidade (0–100%)
   - pontos fortes e lacunas
   - palavras-chave da vaga que faltam no currículo
